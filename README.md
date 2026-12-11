@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="./docs/hero.jpg" width="100%" alt="할매 감시방의 할매. 왼쪽부터 가만히 지켜보는 모습, 손가락질하며 소리치는 모습, 밥상을 차려 놓은 모습.">
+  <img src="./assets/readme/hero.webp" width="100%" alt="할매 감시방. 공부하다 폰 보면 욕하는 할매가 노트북 카메라로 지켜보는 웹앱. 오른쪽에 할매 세 모습: 가만히 지켜보는 모습, 손가락질하며 소리치는 모습, 밥상을 차려 놓은 모습.">
 </p>
-
-<h1 align="center">할매 감시방</h1>
 
 <p align="center">
   공부하다 폰 보면 욕하는 할매예요.<br>
