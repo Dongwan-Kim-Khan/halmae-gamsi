@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>할매 감시방</title>
+<meta name="description" content="공부 안 하고 딴짓하면 욕쟁이 할매가 혼내는 공부 감시 사이트">
+<meta property="og:title" content="할매 감시방">
+<meta property="og:description" content="딴짓하면 할매가 혼내요. 카메라 영상은 이 기기 밖으로 안 나가요.">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="theme-color" content="#16120e">
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script>window.__errs=[];addEventListener("error",e=>__errs.push(String(e.message)));addEventListener("unhandledrejection",e=>__errs.push(String(e.reason)));</script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="canvas" aria-label="할매 방"></canvas>
+
+  <div id="clock" hidden></div>
+  <button id="pausebtn" type="button" aria-pressed="false" title="잠깐 멈추기 (스페이스)">일시정지</button>
+
+  <div id="cam" hidden>
+    <video id="camvideo" muted playsinline></video>
+    <div id="facebox" hidden></div>
+    <span class="camlabel">할매 눈 뜨는 중…</span>
+  </div>
+
+  <p id="sub" hidden></p>
+  <div id="toast" hidden></div>
+
+  <button id="menu" type="button">메뉴</button>
+  <button id="pipbtn" type="button" title="다른 창 위에 작게 띄워 두기 (P)">작은 창</button>
+
+  <section id="start">
+    <h1>할매 감시방</h1>
+    <p class="lead">딴짓하면 할매가 혼내요. 폰 보기, 졸기, 자리 비우기, 딴 탭 가기 다 봐요.</p>
+    <button id="go" class="primary" type="button" disabled>카메라 켜고 공부 시작</button>
+    <button id="peek" class="plain" type="button" disabled>카메라 없이 구경만</button>
+    <p id="loadnote" class="note" aria-live="polite">할매 부르는 중…</p>
+    <p class="note">카메라 화면은 이 기기 안에서만 봐요. 어디에도 저장하거나 보내지 않아요.</p>
+  </section>
+
+  <section id="sheet" inert>
+    <div class="sheethead">
+      <strong>할매 맛보기</strong>
+      <button id="sheetclose" type="button" aria-label="닫기">닫기</button>
+    </div>
+    <div class="grid">
+      <button data-try="intro" type="button">인사</button>
+      <button data-try="distract" type="button">폰 보기</button>
+      <button data-try="sleep" type="button">졸기</button>
+      <button data-try="away" type="button">자리 비움</button>
+      <button data-try="tab_escape" type="button">딴 탭 가기</button>
+      <button data-try="meal" type="button">밥때</button>
+      <button data-try="late_night" type="button">새벽 2시</button>
+      <button data-try="break" type="button">쉬는 시간</button>
+      <button data-try="praise" type="button">칭찬</button>
+    </div>
+
+    <h2>방 소리</h2>
+    <div class="seg">
+      <button data-amb="fire" type="button">아궁이</button>
+      <button data-amb="crickets" type="button">귀뚜라미</button>
+      <button data-amb="rain" type="button">빗소리</button>
+      <button data-amb="off" type="button">끄기</button>
+    </div>
+
+    <h2>자막</h2>
+    <div class="seg">
+      <button data-subs="off" type="button">끄기</button>
+      <button data-subs="on" type="button">켜기</button>
+    </div>
+
+    <h2>공부 / 쉬는 시간</h2>
+    <div class="seg">
+      <button data-focus="25" type="button">25분</button>
+      <button data-focus="50" type="button">50분</button>
+      <button data-focus="90" type="button">90분</button>
+    </div>
+    <div class="seg">
+      <button data-brk="5" type="button">5분</button>
+      <button data-brk="10" type="button">10분</button>
+      <button data-brk="15" type="button">15분</button>
+    </div>
+
+    <h2>할매 성격</h2>
+    <div class="seg">
+      <button data-sens="mild" type="button">너그러움</button>
+      <button data-sens="normal" type="button">보통</button>
+      <button data-sens="spicy" type="button">깐깐함</button>
+    </div>
+
+    <div class="row">
+      <button id="recal" type="button">지금 자세 기준으로</button>
+      <button id="mute" type="button" aria-pressed="false">소리 끄기</button>
+    </div>
+    <p class="keys">키보드: 1~9 상황 바로 보기 · Shift+숫자 3초 뒤에 · H 글자 숨기기 · C 카메라 창 숨기기 · P 작은 창 · 스페이스 일시정지</p>
+  </section>
+</main>
+<div id="pipnote">할매는 작은 창에서 지켜보는 중이에요.<br><button id="pipback" type="button">여기로 돌아오기</button></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

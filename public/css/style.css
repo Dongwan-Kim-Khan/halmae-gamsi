@@ -1,0 +1,180 @@
+:root {
+  --bg: #16120e;
+  --paper: #f3ece0;
+  --ink: #2b2118;
+  --ink-soft: #6b5a4a;
+  --brown: #6e3b22;
+  --line: #d9ccb8;
+  --alert: #e0402e;
+  --ok: #e8d27a;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); }
+body {
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* 무대: 창을 꽉 채운다(12/11 사용자: 양옆 검은 띠 때문에 창을 좁게 못 씀).
+   방 그림은 잘라서 채우고(할매 얼굴 쪽 기준), 글자·버튼 크기는 9:16 화면 기준 단위 --u로 */
+#stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  container-type: size;
+  overflow: hidden;
+  background: #2a2118;
+}
+#stage > * { --u: min(1cqw, 0.5625cqh); }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 26%; }
+
+/* 남은 시간 */
+#clock {
+  position: absolute; left: calc(3.5 * var(--u)); top: calc(3 * var(--u));
+  font-size: calc(3.6 * var(--u)); font-weight: 700; letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #fff; padding: calc(1.2 * var(--u)) calc(2.4 * var(--u)); border-radius: calc(1.6 * var(--u));
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* 할매가 보는 내 얼굴 */
+#cam {
+  position: absolute; right: calc(3.5 * var(--u)); top: calc(3 * var(--u)); width: calc(27 * var(--u)); aspect-ratio: 3 / 4;
+  border-radius: calc(2 * var(--u)); overflow: hidden; background: #000;
+  outline: calc(0.6 * var(--u)) solid rgba(255, 255, 255, 0.85);
+  transition: outline-color 0.2s;
+}
+#cam[data-state="warn"] { outline-color: var(--ok); }
+#cam[data-state="alert"] { outline-color: var(--alert); }
+#cam.off { visibility: hidden; }
+#camvideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+#facebox { position: absolute; border: calc(0.5 * var(--u)) solid var(--ok); border-radius: calc(1 * var(--u)); }
+#cam[data-state="alert"] #facebox { border-color: var(--alert); }
+.camlabel {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: calc(0.8 * var(--u)) 0;
+  text-align: center; font-size: calc(2.6 * var(--u)); font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.5);
+}
+
+/* 자막 */
+#sub {
+  position: absolute; left: calc(5 * var(--u)); right: calc(5 * var(--u)); bottom: 9cqh; margin: 0;
+  text-align: center; font-size: calc(5.4 * var(--u)); line-height: 1.38; font-weight: 800; color: #fff;
+  -webkit-text-stroke: calc(1.1 * var(--u)) #000; paint-order: stroke fill;
+  word-break: keep-all; text-wrap: wrap; /* 어절이 붙어 나와도 앞 글자가 자리 안 옮기게 */
+}
+#sub .beep {
+  -webkit-text-stroke: 0; background: #000; color: #fff; padding: 0 calc(1.4 * var(--u)); border-radius: calc(0.8 * var(--u)); margin: 0 calc(0.4 * var(--u));
+}
+
+#toast {
+  position: absolute; left: 50%; top: 14cqh; transform: translateX(-50%);
+  width: max-content; max-width: calc(86 * var(--u)); padding: calc(2 * var(--u)) calc(3.4 * var(--u)); border-radius: calc(2 * var(--u));
+  font-size: calc(3.4 * var(--u)); font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.75);
+}
+
+#menu {
+  position: absolute; right: calc(3.5 * var(--u)); bottom: calc(3 * var(--u));
+  font-size: calc(3.4 * var(--u)); font-weight: 700; color: #fff;
+  padding: calc(1.6 * var(--u)) calc(3.4 * var(--u)); border: 0; border-radius: 99px; background: rgba(0, 0, 0, 0.55);
+  display: none;
+}
+body.running #menu { display: block; }
+
+/* 촬영용: H 누르면 글자·버튼 숨김 */
+body.clean #menu, body.clean #clock, body.clean #toast { display: none !important; }
+
+/* 시작 화면: 한지 쪽지 */
+#start {
+  position: absolute; left: 50%; transform: translateX(-50%); width: calc(92 * var(--u)); bottom: calc(4 * var(--u));
+  padding: calc(6 * var(--u)) calc(6 * var(--u)) calc(5 * var(--u)); border-radius: calc(3 * var(--u));
+  background: var(--paper); box-shadow: 0 calc(1.2 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.35);
+}
+#start h1 {
+  margin: 0 0 calc(2 * var(--u)); font-family: "Gowun Batang", serif; font-size: calc(9 * var(--u)); line-height: 1.1; color: var(--ink);
+}
+#start .lead { margin: 0 0 calc(5 * var(--u)); font-size: calc(4 * var(--u)); line-height: 1.5; color: var(--ink); word-break: keep-all; }
+#start .note { margin: calc(4 * var(--u)) 0 0; font-size: calc(3 * var(--u)); line-height: 1.5; color: var(--ink-soft); word-break: keep-all; }
+.primary {
+  display: block; width: 100%; padding: calc(3.8 * var(--u)) 0; border: 0; border-radius: calc(2.4 * var(--u));
+  background: var(--brown); color: #fff; font-size: calc(4.4 * var(--u)); font-weight: 800;
+}
+.plain {
+  display: block; width: 100%; margin-top: calc(2 * var(--u)); padding: calc(3 * var(--u)) 0; border: 0; background: none;
+  font-size: calc(3.8 * var(--u)); font-weight: 600; color: var(--ink-soft); text-decoration: underline; text-underline-offset: calc(0.6 * var(--u));
+}
+
+/* 메뉴 */
+#sheet {
+  position: absolute; left: 50%; width: min(100%, calc(100 * var(--u))); bottom: 0; max-height: 78cqh; overflow-y: auto;
+  padding: 0 calc(5 * var(--u)) calc(6 * var(--u)); border-radius: calc(4 * var(--u)) calc(4 * var(--u)) 0 0;
+  background: var(--paper); box-shadow: 0 calc(-1 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.3);
+  /* 닫힘: 화면 아래로 내려가 있음 → 열림: 올라옴 (올라올 땐 살짝 감속, 내려갈 땐 빨리) */
+  transform: translate(-50%, 105%);
+  visibility: hidden;
+  transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.24s;
+}
+#sheet.open {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+/* 윈도 '애니메이션 효과 끔'이면 크롬이 reduced-motion을 켜는데, 이 노트북이 그래서 꺼 두지 않음(12/11 사용자 요청 애니메이션) */
+/* 머리줄(제목·닫기)은 아래로 내려도 위에 붙어 있음 */
+.sheethead {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  margin: 0 calc(-5 * var(--u)) calc(3 * var(--u)); padding: calc(4.5 * var(--u)) calc(5 * var(--u)) calc(2.5 * var(--u)); background: var(--paper); border-bottom: calc(0.3 * var(--u)) solid var(--line);
+}
+.sheethead strong { font-family: "Gowun Batang", serif; font-size: calc(5.4 * var(--u)); }
+#sheetclose {
+  border: calc(0.3 * var(--u)) solid var(--line); border-radius: calc(2 * var(--u)); background: #fffaf2;
+  font-size: calc(3.6 * var(--u)); font-weight: 700; color: var(--ink); padding: calc(1.8 * var(--u)) calc(4 * var(--u));
+}
+#sheet h2 { margin: calc(4.5 * var(--u)) 0 calc(2 * var(--u)); font-size: calc(3.4 * var(--u)); font-weight: 700; color: var(--ink-soft); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(2 * var(--u)); }
+.grid button, .seg button, .row button {
+  padding: calc(2.8 * var(--u)) 0; border: calc(0.3 * var(--u)) solid var(--line); border-radius: calc(2 * var(--u)); background: #fffaf2;
+  font-size: calc(3.6 * var(--u)); font-weight: 700; color: var(--ink);
+}
+.grid button:active, .seg button:active, .row button:active { background: #efe4d2; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(1.6 * var(--u)); margin-bottom: calc(1.6 * var(--u)); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--u)); margin-top: calc(5 * var(--u)); }
+.keys { margin: calc(4 * var(--u)) 0 0; font-size: calc(2.8 * var(--u)); color: var(--ink-soft); }
+
+@media (hover: none) { .keys { display: none; } }
+
+/* 작은 창(문서 PiP) 버튼 */
+#pipbtn {
+  position: absolute; left: calc(3.5 * var(--u)); bottom: calc(3 * var(--u));
+  font-size: calc(3.4 * var(--u)); font-weight: 700; color: #fff;
+  padding: calc(1.6 * var(--u)) calc(3.4 * var(--u)); border: 0; border-radius: 99px; background: rgba(0, 0, 0, 0.55);
+  display: none;
+}
+body.running.canpip #pipbtn { display: block; }
+body.clean #pipbtn { display: none !important; }
+/* 할매가 작은 창으로 나간 동안 원래 탭에 보이는 안내 */
+#pipnote { display: none; text-align: center; color: var(--paper); font-size: 18px; line-height: 1.6; }
+#pipnote button { margin-top: 14px; padding: 10px 22px; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); font-weight: 700; }
+body.inpip > #pipnote { display: block; }
+
+#start button:disabled { opacity: 0.55; cursor: wait; }
+#loadnote { margin-top: calc(2 * var(--u)); text-align: center; }
+#loadnote:empty { display: none; }
+
+/* 일시정지 버튼: 시계 바로 아래 */
+#pausebtn {
+  position: absolute; left: calc(3.5 * var(--u)); top: calc(11 * var(--u));
+  font-size: calc(3.2 * var(--u)); font-weight: 700; color: #fff;
+  padding: calc(1.2 * var(--u)) calc(2.8 * var(--u)); border: 0; border-radius: 99px; background: rgba(0, 0, 0, 0.55);
+  display: none;
+}
+body.running:not(.demo) #pausebtn { display: block; }
+body.paused #pausebtn { background: var(--brown); }
+body.paused #clock { background: var(--brown); }
+body.clean #pausebtn { display: none !important; }
